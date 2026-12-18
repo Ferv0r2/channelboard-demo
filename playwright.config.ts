@@ -26,7 +26,7 @@ export default defineConfig({
   use: {
     baseURL: `http://localhost:${PORT}/`,
     launchOptions: { executablePath: chromiumPath() },
-    deviceScaleFactor: 1,
+    deviceScaleFactor: 2,
   },
   webServer: {
     command: `pnpm build && pnpm preview --port ${PORT} --strictPort`,

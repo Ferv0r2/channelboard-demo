@@ -1,9 +1,11 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, rmSync } from 'node:fs';
+import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 
 /**
- * Records the upload-then-dashboard walkthrough and converts it to H.264.
+ * Records the upload-then-dashboard walkthrough from 2x screencast frames and encodes it to H.264.
+ * Playwright's own recorder encodes at a low fixed bitrate, so text came out soft.
  * Run alone: pnpm shots e2e/video.spec.ts
  */
 const SIZE = { width: 1440, height: 900 };
@@ -51,12 +53,21 @@ test('walkthrough video', async ({ browser }) => {
   test.setTimeout(240_000);
   rmSync(FRAMES, { recursive: true, force: true });
   mkdirSync(FRAMES, { recursive: true });
-  const context = await browser.newContext({ viewport: SIZE, recordVideo: { dir: FRAMES, size: SIZE } });
+  const context = await browser.newContext({ viewport: SIZE, deviceScaleFactor: 2 });
   await context.addInitScript(CURSOR);
   const page = await context.newPage();
+  const frames: { file: string; t: number }[] = [];
+  const cdp = await context.newCDPSession(page);
+  cdp.on('Page.screencastFrame', async ({ data, metadata, sessionId }) => {
+    const file = join(FRAMES, `f${String(frames.length).padStart(5, '0')}.jpg`);
+    writeFileSync(file, Buffer.from(data, 'base64'));
+    frames.push({ file: join(process.cwd(), file), t: metadata.timestamp ?? Date.now() / 1000 });
+    await cdp.send('Page.screencastFrameAck', { sessionId }).catch(() => {});
+  });
   const started = Date.now();
 
   await page.goto('./');
+  await cdp.send('Page.startScreencast', { format: 'jpeg', quality: 95, maxWidth: SIZE.width * 2, maxHeight: SIZE.height * 2 });
   await page.mouse.move(700, 500);
   await page.waitForTimeout(1000);
   await click(page, page.getByRole('button', { name: /admin@demo/ }), 400);
@@ -110,11 +121,16 @@ test('walkthrough video', async ({ browser }) => {
   await click(page, page.getByRole('link', { name: 'Change log', exact: true }), 1000);
   await click(page, page.getByRole('button', { name: 'Row changes' }), 2200);
 
+  await cdp.send('Page.stopScreencast');
   const seconds = (Date.now() - started) / 1000;
-  const video = page.video()!;
   await context.close();
-  const webm = await video.path();
-  execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-i', webm, '-c:v', 'libx264', '-preset', 'slow', '-crf', '22', '-pix_fmt', 'yuv420p', '-r', '30', '-movflags', '+faststart', '-an', OUT]);
+  // Frames arrive only when the page changes; hold each one until the next.
+  const lines: string[] = [];
+  frames.forEach((f, i) => lines.push(`file '${f.file}'`, `duration ${Math.max(0.001, (frames[i + 1]?.t ?? f.t + 0.5) - f.t).toFixed(4)}`));
+  lines.push(`file '${frames.at(-1)!.file}'`);
+  writeFileSync(join(FRAMES, 'list.txt'), lines.join('\n'));
+  execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', join(FRAMES, 'list.txt'),
+    '-vf', 'fps=30,scale=1920:1200:flags=lanczos,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-movflags', '+faststart', '-an', OUT]);
   rmSync(FRAMES, { recursive: true, force: true });
   console.log(`recorded ${seconds.toFixed(1)}s → ${OUT}`);
 });
