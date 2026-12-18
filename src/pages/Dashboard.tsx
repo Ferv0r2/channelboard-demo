@@ -184,7 +184,7 @@ function Kpi({ metric, value, previous, compare, spark, slot, onToggle }: {
 }) {
   const m = METRICS[metric];
   return (
-    <button type="button" className={`kpi ${slot >= 0 ? `kpi-on slot-${slot}` : ''}`} aria-pressed={slot >= 0} onClick={onToggle}>
+    <button type="button" className={`kpi ${slot >= 0 ? `kpi-on slot-${slot}` : ''}`} aria-pressed={slot >= 0} aria-description={`${m.info} Toggles this metric in the daily trend.`} onClick={onToggle}>
       <span className="kpi-label">
         {m.label}
         <InfoTip text={m.info} />

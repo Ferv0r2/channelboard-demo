@@ -115,7 +115,7 @@ function CampaignsBody({ coverage }: { coverage: Coverage }) {
       <th className={`${className} ${on ? 'sorted' : ''}`} aria-sort={on ? (sort[1] < 0 ? 'descending' : 'ascending') : undefined}>
         <button type="button" className="sort-btn" onClick={() => sortBy(k)}>
           {label}
-          {on ? sort[1] < 0 ? <ArrowDown size={12} /> : <ArrowUp size={12} /> : <ArrowDown size={12} className="sort-idle" />}
+          {on && (sort[1] < 0 ? <ArrowDown size={12} /> : <ArrowUp size={12} />)}
         </button>
       </th>
     );

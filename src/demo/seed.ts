@@ -219,7 +219,7 @@ export function buildSeed(): Seed {
     const done = loadedThrough[channel] ?? addDays(from, -1);
     const again = parsed.rows.filter((x) => x.date <= done);
     const late = again.filter((x) => x.conversions >= 1).slice(0, o.latePurchases ?? 0);
-    uploads.push({
+    const entry: UploadEntry = {
       id, at, by, fileName, channel,
       period: { from, to },
       rows: parsed.rows.length + parsed.errors.length,
@@ -227,9 +227,10 @@ export function buildSeed(): Seed {
       replaced: again.length,
       changed: late.length,
       errors: parsed.errors.length,
-    });
+    };
+    uploads.push(entry);
     loadedThrough[channel] = to > done ? to : done;
-    changes.push({ id, at, by, action: 'Upload', target: fileName, detail: uploadSummary(parsed.rows.length - again.length, again.length, late.length, parsed.errors.length) });
+    changes.push({ id, at, by, action: 'Upload', target: fileName, detail: uploadDetail(entry) });
     late.forEach((x, j) => {
       const after = facts.get(factKey({ ...x, channel }))!;
       const before = { ...after, conversions: after.conversions - 1, revenue: round2(after.revenue - after.revenue / after.conversions) };
@@ -252,8 +253,11 @@ export function buildSeed(): Seed {
   return { facts: new Map(facts), uploads, changes, users: SEED_USERS.map((u) => ({ ...u })) };
 }
 
-export const uploadSummary = (added: number, replaced: number, changed: number, errors: number) =>
-  `${added} new, ${replaced} replaced${replaced ? ` (${changed} with changed values)` : ''}, ${errors} ${errors === 1 ? 'error' : 'errors'}`;
+export function uploadDetail(e: Pick<UploadEntry, 'added' | 'replaced' | 'changed' | 'errors'>): string {
+  const parts = [`${e.added} new`, `${e.replaced} replaced${e.replaced ? ` (${e.changed} changed)` : ''}`];
+  if (e.errors) parts.push(`${e.errors} ${e.errors === 1 ? 'error' : 'errors'}`);
+  return parts.join(', ');
+}
 
 export const rowLabel = (f: Pick<FactRow, 'channel' | 'date' | 'campaign'>) => {
   const d = new Date(`${f.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });

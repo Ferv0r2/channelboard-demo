@@ -6,11 +6,11 @@ import { spanDays } from '../domain/dates';
 import { parseExport, type ParsedExport, type RowError, type SkippedLine } from '../domain/parsers';
 import { changedRows, planUpsert, type UpsertPlan } from '../domain/upsert';
 import { CHANNEL_NAME, CHANNELS, type ISODate } from '../domain/types';
-import { SAMPLE_FILES, fieldChanges, type SampleFile, type UploadEntry } from '../demo/seed';
+import { SAMPLE_FILES, fieldChanges, uploadDetail, type SampleFile, type UploadEntry } from '../demo/seed';
 import { PageHeader } from '../components/PageHeader';
 import { Badge, Card, ChannelDot, ChannelLabel, EmptyState } from '../components/ui';
 import { useSession } from '../session';
-import { uploadDetail, useWorkspace } from '../state';
+import { useWorkspace } from '../state';
 import { dates, fmt, nowStamp, plural, stamp } from '../ui/format';
 import { METRICS } from '../ui/metricMeta';
 
@@ -276,7 +276,7 @@ function Preview({ pending, plan, onCancel, onApply }: { pending: Pending; plan:
 
       <div className="stats">
         <Stat label="New rows" value={plan.added.length} />
-        <Stat label="Replaced" value={plan.replaced.length - changed} />
+        <Stat label="Replaced, same values" value={plan.replaced.length - changed} />
         <Stat label="Replaced, values changed" value={changed} tone="accent" />
         <Stat label={parsed.errors.length === 1 ? 'Row error' : 'Row errors'} value={parsed.errors.length} tone={parsed.errors.length ? 'danger' : undefined} />
       </div>
@@ -436,7 +436,7 @@ function UploadHistory({ uploads }: { uploads: UploadEntry[] }) {
                 <tr key={u.id}>
                   <td className="nowrap">{stamp(u.at)}</td>
                   <td>
-                    <span className="file-cell" title={u.fileName}>
+                    <span className="file-cell file-cell-sm" title={u.fileName}>
                       {u.fileName}
                     </span>
                   </td>
@@ -445,12 +445,12 @@ function UploadHistory({ uploads }: { uploads: UploadEntry[] }) {
                   <td className="num">{u.failure ? '–' : fmt.int(u.rows)}</td>
                   <td>
                     {u.failure ? (
-                      <span className="result-cell" title={u.failure}>
+                      <span className="result-stack" title={u.failure}>
                         <Badge tone="danger">Failed</Badge>
                         <span className="faint clamp">{u.failure}</span>
                       </span>
                     ) : (
-                      <span className="result-cell">
+                      <span className="result-stack">
                         <Badge tone={u.errors ? 'warning' : 'success'}>{u.errors ? 'Applied with errors' : 'Applied'}</Badge>
                         <span className="faint">{uploadDetail(u)}</span>
                       </span>

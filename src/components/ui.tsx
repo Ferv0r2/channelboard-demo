@@ -15,13 +15,12 @@ export function ChannelLabel({ channel }: { channel: Channel }) {
   );
 }
 
+/** Hover hint. Decorative: callers expose the same text to assistive tech, for example through aria-description. */
 export function InfoTip({ text }: { text: string }) {
   return (
-    <span className="infotip" tabIndex={0} aria-label={text}>
-      <Info size={13} aria-hidden="true" />
-      <span className="infotip-bubble" role="tooltip">
-        {text}
-      </span>
+    <span className="infotip" aria-hidden="true">
+      <Info size={13} />
+      <span className="infotip-bubble">{text}</span>
     </span>
   );
 }

@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useMemo, useReducer, type Dispatc
 import { computeCoverage, type Coverage } from './domain/coverage';
 import { applyUpsert, changedRows, type UpsertPlan } from './domain/upsert';
 import type { FactRow } from './domain/types';
-import { buildSeed, fieldChanges, rowLabel, type ChangeEntry, type Role, type UploadEntry, type User } from './demo/seed';
+import { buildSeed, fieldChanges, rowLabel, uploadDetail, type ChangeEntry, type Role, type UploadEntry, type User } from './demo/seed';
 import { nowStamp } from './ui/format';
 
 export interface Workspace {
@@ -102,12 +102,6 @@ function reducer(s: State, a: Action): State {
   if (a.type === 'failed') return { status: 'error', message: a.message };
   if (s.status !== 'ready') return s;
   return { status: 'ready', workspace: reduceWorkspace(s.workspace, a) };
-}
-
-export function uploadDetail(e: Pick<UploadEntry, 'added' | 'replaced' | 'changed' | 'errors'>): string {
-  const parts = [`${e.added} new`, `${e.replaced} replaced${e.replaced ? ` (${e.changed} changed)` : ''}`];
-  if (e.errors) parts.push(`${e.errors} ${e.errors === 1 ? 'error' : 'errors'}`);
-  return parts.join(', ');
 }
 
 interface Ctx {
