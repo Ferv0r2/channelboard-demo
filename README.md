@@ -2,7 +2,7 @@
 
 Upload the daily campaign exports from three ad channels (Search Ads, Social Ads, Video Ads), each with its own CSV quirks. Channelboard detects the channel, shows how every column maps before anything is written, replaces rows that already exist, logs changed values, and reports one advertiser's performance across all channels.
 
-> Demo: fictional data. Northpine Outfitters, its campaigns, users, and numbers are invented. The three export formats are made up for this demo and do not claim to match any real ad platform.
+> Demo: fictional data. Northpine Outfitters, its campaigns, users, and numbers are invented. Member photos are AI-generated people who do not exist. The three export formats are made up for this demo and do not claim to match any real ad platform.
 
 ![Dashboard](docs/shots/dashboard.png)
 
