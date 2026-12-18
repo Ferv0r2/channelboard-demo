@@ -8,7 +8,7 @@ import { changedRows, planUpsert, type UpsertPlan } from '../domain/upsert';
 import { CHANNEL_NAME, CHANNELS, type ISODate } from '../domain/types';
 import { SAMPLE_FILES, fieldChanges, uploadDetail, type SampleFile, type UploadEntry } from '../demo/seed';
 import { PageHeader } from '../components/PageHeader';
-import { Badge, Card, ChannelDot, ChannelLabel, EmptyState } from '../components/ui';
+import { Avatar, Badge, Card, ChannelDot, ChannelLabel, EmptyState } from '../components/ui';
 import { useSession } from '../session';
 import { useWorkspace } from '../state';
 import { dates, fmt, nowStamp, plural, stamp } from '../ui/format';
@@ -456,7 +456,12 @@ function UploadHistory({ uploads }: { uploads: UploadEntry[] }) {
                       </span>
                     )}
                   </td>
-                  <td className="nowrap">{u.by}</td>
+                  <td className="nowrap">
+                    <span className="by-cell">
+                      <Avatar name={u.by} size={22} />
+                      {u.by}
+                    </span>
+                  </td>
                 </tr>
               ))}
             </tbody>

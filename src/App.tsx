@@ -3,7 +3,7 @@ import { BarChart3, CircleAlert, History, LayoutDashboard, ListTree, LogOut, Upl
 import type { User } from './demo/seed';
 import { ADVERTISER, SEED_USERS } from './demo/seed';
 import { Logo } from './components/Logo';
-import { Card, EmptyState, Skeleton, initials } from './components/ui';
+import { Avatar, Card, EmptyState, Skeleton } from './components/ui';
 import { Campaigns } from './pages/Campaigns';
 import { ChangeLog } from './pages/ChangeLog';
 import { Dashboard } from './pages/Dashboard';
@@ -128,7 +128,7 @@ function Sidebar({ route, user, onSignOut }: { route: Route; user: User; onSignO
         ))}
       </nav>
       <div className="side-user">
-        <span className="avatar">{initials(user.name, user.email)}</span>
+        <Avatar name={user.name} email={user.email} />
         <span className="side-text">
           <b>{user.name}</b>
           <small>{user.role === 'admin' ? 'Admin' : 'Staff'}</small>

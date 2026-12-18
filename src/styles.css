@@ -596,6 +596,20 @@ input[type='radio'] {
   background: #f2f4f7;
   color: var(--ink-3);
 }
+.avatar-photo {
+  object-fit: cover;
+  background: var(--surface-2, #f2f4f7);
+  box-shadow: 0 0 0 1px rgba(16, 24, 40, 0.08);
+}
+.avatar-photo.avatar-muted {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.by-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
 .main {
   min-width: 0;
 }

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ArrowRight, History } from 'lucide-react';
 import type { ChangeAction } from '../demo/seed';
 import { PageHeader } from '../components/PageHeader';
-import { Badge, Card, EmptyState } from '../components/ui';
+import { Avatar, Badge, Card, EmptyState } from '../components/ui';
 import { useWorkspace } from '../state';
 import { plural, stamp } from '../ui/format';
 import { METRICS } from '../ui/metricMeta';
@@ -53,7 +53,12 @@ export function ChangeLog() {
                 {list.map((c) => (
                   <tr key={c.id}>
                     <td className="nowrap">{stamp(c.at)}</td>
-                    <td className="nowrap">{c.by}</td>
+                    <td className="nowrap">
+                    <span className="by-cell">
+                      <Avatar name={c.by} size={22} />
+                      {c.by}
+                    </span>
+                  </td>
                     <td>
                       <Badge tone={TONE[c.action] ?? 'neutral'}>{c.action}</Badge>
                     </td>

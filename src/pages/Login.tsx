@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { DEMO_PASSWORD, type User } from '../demo/seed';
 import { Logo } from '../components/Logo';
-import { initials } from '../components/ui';
+import { Avatar } from '../components/ui';
 
 const DEMO_ACCOUNTS = [
   { email: 'admin@demo', role: 'Admin', note: 'Everything, including users and the change log' },
@@ -70,7 +70,7 @@ export function Login({ users, onSignIn }: { users: User[]; onSignIn: (u: User) 
                   setError('');
                 }}
               >
-                <span className="avatar">{initials('', a.email)}</span>
+                <Avatar name={users.find((u) => u.email === a.email)?.name ?? ''} email={a.email} />
                 <span>
                   <b>{a.email}</b>
                   <small>

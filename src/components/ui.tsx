@@ -145,6 +145,25 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// Portraits are AI-generated people who do not exist, keyed by "first-last".
+const PHOTOS = import.meta.glob<string>('../assets/people/*.jpg', { eager: true, import: 'default' });
+
+function photoFor(name: string, email: string): string | undefined {
+  const key = (name || email.split('@')[0] || '').toLowerCase().replace(/[\s.]+/g, '-');
+  return PHOTOS[`../assets/people/${key}.jpg`];
+}
+
+export function Avatar({ name, email = '', muted = false, size = 32 }: { name: string; email?: string; muted?: boolean; size?: number }) {
+  const photo = photoFor(name, email);
+  const cls = `avatar ${muted ? 'avatar-muted' : ''}`;
+  if (photo) return <img className={`${cls} avatar-photo`} src={photo} width={size} height={size} alt="" aria-hidden="true" />;
+  return (
+    <span className={cls} style={size === 32 ? undefined : { width: size, height: size }}>
+      {initials(name, email)}
+    </span>
+  );
+}
+
 export function initials(name: string, email: string): string {
   const src = name || email;
   const parts = src.split(/[\s.@]+/).filter(Boolean);

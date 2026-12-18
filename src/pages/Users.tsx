@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Check, Minus, UserPlus } from 'lucide-react';
 import type { Role, User } from '../demo/seed';
 import { PageHeader } from '../components/PageHeader';
-import { Badge, Card, Modal, initials } from '../components/ui';
+import { Avatar, Badge, Card, Modal } from '../components/ui';
 import { useSession } from '../session';
 import { useWorkspace } from '../state';
 import { dates, stamp } from '../ui/format';
@@ -51,7 +51,7 @@ export function Users() {
                     <tr key={u.email}>
                       <td>
                         <div className="person">
-                          <span className={`avatar ${u.status !== 'active' ? 'avatar-muted' : ''}`}>{initials(u.name, u.email)}</span>
+                          <Avatar name={u.name} email={u.email} muted={u.status !== 'active'} />
                           <div>
                             <div className="strong">
                               {u.name || <span className="faint">Pending invite</span>}

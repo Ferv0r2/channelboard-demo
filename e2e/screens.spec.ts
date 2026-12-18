@@ -123,5 +123,6 @@ test('other states: login, loading, empty search, export, users', async ({ page 
 
   await page.goto('./#/users');
   await expect(page.getByRole('heading', { name: 'Users' })).toBeVisible();
+  await expect(page.locator('.toast')).toBeHidden({ timeout: 10_000 });
   await page.screenshot({ path: `${SHOTS}/extra-users.png` });
 });
