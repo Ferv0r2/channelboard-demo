@@ -71,3 +71,7 @@ pnpm shots        # Playwright: screenshots, role and layout checks, the demo vi
 ```
 
 `pnpm shots` writes to `docs/shots/` and converts the recording with ffmpeg (`/opt/homebrew/bin/ffmpeg`, or set `FFMPEG`). It uses Playwright's Chromium, or the newest Chromium already in the Playwright cache when the expected build is missing (override with `CHROMIUM_PATH`).
+
+## Deploy
+
+The live demo is a static build served by Cloudflare. `pnpm build` then `npx wrangler deploy` publishes it; `wrangler.jsonc` holds the custom domain.
