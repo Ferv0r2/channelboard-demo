@@ -344,7 +344,7 @@ function Result({ phase, onDone }: { phase: Extract<Phase, { kind: 'applied' }>;
             {asOf && asOf !== asOfBefore && (
               <>
                 {' '}
-                · Data as of moved to <b>{dates.long(asOf)}</b>
+                · Reports now run through <b>{dates.long(asOf)}</b>
               </>
             )}
           </p>
